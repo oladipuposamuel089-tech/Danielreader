@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daniel Thomas — Beta Reader & Book Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ── TOKENS ─────────────────────────────────────────────── */
+  :root {
+    --ink:       #1a1714;
+    --ink-soft:  #3d3830;
+    --parchment: #f5f0e8;
+    --cream:     #faf7f2;
+    --gold:      #b8914a;
+    --gold-lt:   #d4aa6a;
+    --rule:      rgba(184,145,74,.25);
+    --muted:     #7d7368;
+    --white:     #ffffff;
+
+    --ff-display: 'Cormorant Garamond', Georgia, serif;
+    --ff-body:    'DM Sans', system-ui, sans-serif;
+
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ── RESET ──────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--ff-body);
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+
+  /* ── NOISE OVERLAY ──────────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: .6;
+  }
+
+  /* ── NAV ────────────────────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 99;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 5vw;
+    background: rgba(250,247,242,.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-logo {
+    font-family: var(--ff-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: var(--ink);
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .nav-links a {
+    color: var(--ink-soft);
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--cream);
+    padding: .55rem 1.4rem;
+    border-radius: 2px;
+    transition: background .2s, color .2s;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--white); }
+
+  /* ── HERO ───────────────────────────────────────────────── */
+  #hero {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 9rem 5vw 6rem;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  /* decorative lines */
+  #hero::before, #hero::after {
+    content: '';
+    position: absolute;
+    border: 1px solid rgba(184,145,74,.12);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  #hero::before { width: 70vmax; height: 70vmax; top: -20vmax; right: -20vmax; }
+  #hero::after  { width: 45vmax; height: 45vmax; bottom: -15vmax; left: -10vmax; }
+
+  .hero-inner {
+    max-width: 860px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    font-family: var(--ff-body);
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(184,145,74,.4);
+    padding: .35rem 1rem;
+    border-radius: 2px;
+    margin-bottom: 2.2rem;
+    animation: fadeUp .8s var(--ease-out-expo) both;
+  }
+  .hero-h1 {
+    font-family: var(--ff-display);
+    font-size: clamp(2.6rem, 6vw, 5.2rem);
+    font-weight: 300;
+    color: var(--parchment);
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    margin-bottom: 1.8rem;
+    animation: fadeUp .9s .1s var(--ease-out-expo) both;
+  }
+  .hero-h1 em {
+    font-style: italic;
+    color: var(--gold-lt);
+  }
+  .hero-sub {
+    font-size: 1.05rem;
+    color: rgba(245,240,232,.65);
+    max-width: 580px;
+    margin: 0 auto 3rem;
+    font-weight: 300;
+    animation: fadeUp .9s .2s var(--ease-out-expo) both;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp .9s .3s var(--ease-out-expo) both;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--white);
+    padding: .85rem 2.2rem;
+    border-radius: 2px;
+    font-size: .88rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    transition: background .2s, transform .2s;
+  }
+  .btn-primary:hover { background: var(--gold-lt); transform: translateY(-2px); }
+  .btn-ghost {
+    border: 1px solid rgba(245,240,232,.3);
+    color: var(--parchment);
+    padding: .85rem 2.2rem;
+    border-radius: 2px;
+    font-size: .88rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    transition: border-color .2s, color .2s, transform .2s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold-lt); transform: translateY(-2px); }
+
+  .hero-rule {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    margin: 4rem auto 0;
+    animation: fadeUp .9s .45s var(--ease-out-expo) both;
+  }
+
+  /* ── SECTION SHELL ──────────────────────────────────────── */
+  section {
+    padding: 7rem 5vw;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin-bottom: 1.2rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .section-title {
+    font-family: var(--ff-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* ── ABOUT ──────────────────────────────────────────────── */
+  #about { background: var(--cream); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .about-portrait {
+    position: relative;
+  }
+  .portrait-frame {
+    width: 100%;
+    aspect-ratio: 3/4;
+    background: var(--ink);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .portrait-initials {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--ff-display);
+    font-size: 6rem;
+    font-weight: 300;
+    color: rgba(245,240,232,.18);
+    letter-spacing: -.05em;
+  }
+  .portrait-accent {
+    position: absolute;
+    bottom: -16px;
+    right: -16px;
+    width: 60%;
+    height: 60%;
+    border: 2px solid var(--gold);
+    border-radius: 3px;
+    z-index: -1;
+    opacity: .5;
+  }
+  .about-body p {
+    color: var(--ink-soft);
+    margin-bottom: 1.4rem;
+    font-size: 1.02rem;
+  }
+  .about-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+  .stat-num {
+    font-family: var(--ff-display);
+    font-size: 2.6rem;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-size: .78rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: .25rem;
+    display: block;
+  }
+
+  /* ── SERVICES ───────────────────────────────────────────── */
+  #services { background: var(--parchment); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.5px;
+    border: 1.5px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 3.5rem;
+  }
+  .service-card {
+    background: var(--cream);
+    padding: 2.4rem 2.2rem;
+    transition: background .25s;
+    position: relative;
+  }
+  .service-card:hover { background: var(--white); }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 2.2rem;
+    width: 2rem;
+    height: 2px;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity .25s, width .3s;
+  }
+  .service-card:hover::after { opacity: 1; width: 3.5rem; }
+  .service-num {
+    font-family: var(--ff-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gold);
+    opacity: .6;
+    margin-bottom: .8rem;
+    display: block;
+  }
+  .service-name {
+    font-family: var(--ff-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: .7rem;
+  }
+  .service-desc {
+    font-size: .9rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ── WHY ────────────────────────────────────────────────── */
+  #why { background: var(--ink); }
+  #why .section-title { color: var(--parchment); }
+  .why-lead {
+    font-family: var(--ff-display);
+    font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(245,240,232,.7);
+    max-width: 650px;
+    margin-bottom: 4rem;
+    line-height: 1.55;
+  }
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2.5rem;
+  }
+  .pillar {
+    padding: 2rem 0;
+    border-top: 1px solid rgba(184,145,74,.25);
+  }
+  .pillar-icon {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+  }
+  .pillar-name {
+    font-family: var(--ff-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    color: var(--parchment);
+    margin-bottom: .6rem;
+  }
+  .pillar-text {
+    font-size: .88rem;
+    color: rgba(245,240,232,.5);
+    line-height: 1.7;
+  }
+
+  /* ── TESTIMONIALS ───────────────────────────────────────── */
+  #testimonials { background: var(--cream); }
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+  .testi-card {
+    background: var(--parchment);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 2.2rem;
+    position: relative;
+  }
+  .testi-card::before {
+    content: '\201C';
+    font-family: var(--ff-display);
+    font-size: 5rem;
+    color: var(--gold);
+    opacity: .2;
+    position: absolute;
+    top: .5rem;
+    left: 1.5rem;
+    line-height: 1;
+  }
+  .testi-placeholder {
+    font-size: .9rem;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.7;
+    padding-top: 1.5rem;
+  }
+  .testi-author {
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+  }
+  .testi-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--ff-display);
+    font-size: .95rem;
+    color: rgba(245,240,232,.3);
+  }
+  .testi-name {
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    display: block;
+  }
+  .testi-role {
+    font-size: .75rem;
+    color: var(--muted);
+    display: block;
+  }
+  .testi-stars {
+    color: var(--gold);
+    font-size: .8rem;
+    letter-spacing: .05em;
+    opacity: .4;
+  }
+
+  /* ── CONTACT ────────────────────────────────────────────── */
+  #contact {
+    background: var(--parchment);
+    text-align: center;
+  }
+  .contact-inner { max-width: 640px; margin: 0 auto; }
+  .contact-inner .section-label { justify-content: center; }
+  .contact-inner .section-label::after { display: none; }
+  .contact-body {
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    margin: 1.5rem 0 3rem;
+    font-weight: 300;
+  }
+  .contact-form {
+    display: grid;
+    gap: 1rem;
+    text-align: left;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .form-group { display: flex; flex-direction: column; gap: .4rem; }
+  .form-label {
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .form-control {
+    background: var(--cream);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: .75rem 1rem;
+    font-family: var(--ff-body);
+    font-size: .92rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s;
+    width: 100%;
+  }
+  .form-control:focus { border-color: var(--gold); }
+  textarea.form-control { resize: vertical; min-height: 130px; }
+  .form-submit {
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    padding: .95rem 2.5rem;
+    font-family: var(--ff-body);
+    font-size: .85rem;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+    align-self: flex-start;
+  }
+  .form-submit:hover { background: var(--gold); transform: translateY(-2px); }
+
+  /* ── FOOTER ─────────────────────────────────────────────── */
+  footer {
+    background: var(--ink);
+    padding: 3rem 5vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(184,145,74,.15);
+  }
+  .footer-brand {
+    font-family: var(--ff-display);
+    font-size: 1.1rem;
+    color: var(--parchment);
+    font-weight: 300;
+  }
+  .footer-brand span { color: var(--gold); }
+  .footer-copy {
+    font-size: .78rem;
+    color: rgba(245,240,232,.3);
+    letter-spacing: .04em;
+  }
+  .footer-links {
+    display: flex;
+    gap: 1.5rem;
+    font-size: .78rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(245,240,232,.35);
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ── ANIMATIONS ─────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .7s var(--ease-out-expo), transform .7s var(--ease-out-expo);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+
+  /* ── RESPONSIVE ─────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .about-portrait { max-width: 300px; margin: 0 auto; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+    .footer-links { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────────────── -->
+<nav>
+  <a href="#hero" class="nav-logo">Daniel <span>Thomas</span></a>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#why">Why Me</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <a href="#contact" class="nav-cta">Work With Me</a>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-inner">
+    <span class="hero-eyebrow">Beta Reader &amp; Book Editor</span>
+    <h1 class="hero-h1">
+      Professional Beta Reading<br/>&amp; <em>Editing</em> for<br/>Fiction Authors
+    </h1>
+    <p class="hero-sub">
+      Daniel Thomas helps fiction authors strengthen their manuscripts with thorough, 
+      honest feedback and professional editing support — so your story reaches readers 
+      in its best possible form.
+    </p>
+    <div class="hero-actions">
+      <a href="#services" class="btn-primary">Explore Services</a>
+      <a href="#contact" class="btn-ghost">Start a Conversation</a>
+    </div>
+    <div class="hero-rule"></div>
+  </div>
+</section>
+
+<!-- ── ABOUT ────────────────────────────────────────────────── -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-portrait reveal">
+        <div class="portrait-frame">
+          <div class="portrait-initials">DT</div>
+        </div>
+        <div class="portrait-accent"></div>
+      </div>
+      <div class="about-body">
+        <div class="section-label reveal">About Daniel</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          Your manuscript deserves<br/><em>a careful eye</em>
+        </h2>
+        <p class="reveal reveal-delay-2">
+          Daniel Thomas is a professional beta reader and editor who works exclusively 
+          with fiction authors. With a deep love of storytelling and a commitment to 
+          honest, constructive critique, Daniel partners with writers to identify what's 
+          working — and what isn't — before the manuscript meets the world.
+        </p>
+        <p class="reveal reveal-delay-2">
+          Whether you're preparing for querying, self-publishing, or simply want to 
+          strengthen your draft, Daniel helps you see your story through a fresh reader's 
+          lens. Feedback is always specific, actionable, and rooted in genuine engagement 
+          with your work.
+        </p>
+        <div class="about-stats reveal reveal-delay-3">
+          <div>
+            <span class="stat-num">7</span>
+            <span class="stat-label">Services Offered</span>
+          </div>
+          <div>
+            <span class="stat-num">100%</span>
+            <span class="stat-label">Fiction Focused</span>
+          </div>
+          <div>
+            <span class="stat-num">∞</span>
+            <span class="stat-label">Story Potential</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ──────────────────────────────────────────────── -->
+<section id="services">
+  <div class="container">
+    <div class="section-label reveal">What I Offer</div>
+    <h2 class="section-title reveal reveal-delay-1">
+      Services built for<br/><em>fiction authors</em>
+    </h2>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <span class="service-num">01</span>
+        <div class="service-name">Beta Reading</div>
+        <p class="service-desc">
+          Detailed reader-perspective feedback covering plot structure, pacing, 
+          character development, consistency, and overall reading experience — 
+          everything a real reader notices.
+        </p>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <span class="service-num">02</span>
+        <div class="service-name">Developmental Editing</div>
+        <p class="service-desc">
+          Big-picture editorial analysis of your manuscript's structure, 
+          narrative arc, character motivation, theme, and overall storytelling 
+          effectiveness.
+        </p>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <span class="service-num">03</span>
+        <div class="service-name">Line Editing</div>
+        <p class="service-desc">
+          Sentence-level refinement that sharpens your prose, improves clarity, 
+          enhances your voice, and ensures every line earns its place on the page.
+        </p>
+      </div>
+      <div class="service-card reveal">
+        <span class="service-num">04</span>
+        <div 
